@@ -13,12 +13,16 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from Graphs import GraphsWindow
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.graphs_window = GraphsWindow()
+        self.initUI()
 
+    def initUI(self):
         self.setWindowTitle("Heat Transfer")
 
         self.central_widget = QWidget()
@@ -43,14 +47,8 @@ class MainWindow(QMainWindow):
         self.left_label.setStyleSheet(
             "border: 2px solid grey; "
             "background-color: rgb(0, 0, 0);"
-        )
-        
-        def left_update():
-            self.left_label.setStyleSheet(
-                f"background-color: rgb({round((self.left_slider.value()/200)*255)}, 0, 0)"
-                )
-            self.left_temp_spinbox.setValue(self.left_slider.value())
-        self.left_slider.valueChanged.connect(left_update)
+        )     
+        self.left_slider.valueChanged.connect(self.left_update)
 
         self.connector = QLabel()
         self.connector.setFixedHeight(12)
@@ -74,13 +72,7 @@ class MainWindow(QMainWindow):
         self.right_slider = QSlider(Qt.Orientation.Vertical)
         self.right_slider.setRange(0, 200)
         self.right_slider.setFixedHeight(270)
-
-        def right_update():
-            self.right_label.setStyleSheet(
-                f"background-color: rgb({round((self.right_slider.value()/200)*255)}, 0, 0)"
-                )
-            self.right_temp_spinbox.setValue(self.right_slider.value())
-        self.right_slider.valueChanged.connect(right_update)
+        self.right_slider.valueChanged.connect(self.right_update)
 
         self.conductivity_label = QLabel("Conductivity")
         self.conductivity_spinbox = QDoubleSpinBox()
@@ -205,9 +197,27 @@ class MainWindow(QMainWindow):
             3,
             alignment=Qt.AlignmentFlag.AlignCenter,
         )
+        self.graphs_button.clicked.connect(self.graphs_show)
 
         self.setCentralWidget(self.central_widget)
         self.resize(600, 450)
+    
+    def left_update(self):
+        self.left_label.setStyleSheet(
+            "border: 2px solid grey;"
+            f"background-color: rgb({round((self.left_slider.value()/200)*255)}, 0, 0)"
+            )
+        self.left_temp_spinbox.setValue(self.left_slider.value())
+    
+    def right_update(self):
+        self.right_label.setStyleSheet(
+            "border: 2px solid grey;"
+            f"background-color: rgb({round((self.right_slider.value()/200)*255)}, 0, 0);"
+            )
+        self.right_temp_spinbox.setValue(self.right_slider.value())
+
+    def graphs_show(self):
+        self.graphs_window.show()
 
     def toggle_timer(self, running: bool):
         if running:
