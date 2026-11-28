@@ -10,3 +10,8 @@ class Body ():
         delta_t = (added_heat)/(self.mass * self.shc)
         self.temp += delta_t
         return self.temp
+
+if __name__ == '__main__':
+    body1 = Body(mass=100, shc= 0.15, temperature= 200)
+    print(body1.add_heat(20))
+    print(body1.add_heat(-40))
