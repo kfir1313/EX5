@@ -16,13 +16,18 @@ from PySide6.QtWidgets import (
 from Graphs import GraphsWindow
 
 
-class MainWindow(QMainWindow):
+class HeatTransfer(QMainWindow):
     def __init__(self):
         super().__init__()
         self.graphs_window = GraphsWindow()
-        self.initUI()
 
-    def initUI(self):
+        self.counter = 0
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+
+        self.setupUI()
+
+    def setupUI(self):
         self.setWindowTitle("Heat Transfer")
 
         self.central_widget = QWidget()
@@ -95,6 +100,9 @@ class MainWindow(QMainWindow):
         )
         self.connector_layout.addSpacing(12)
         self.connector_layout.addWidget(self.connector)
+        self.counter_label = QLabel("")
+        self.counter_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.connector_layout.addWidget(self.counter_label)
         self.connector_layout.addStretch()
 
         self.layout.addWidget(self.left_slider, 0, 0)
@@ -181,14 +189,15 @@ class MainWindow(QMainWindow):
         self.layout.addWidget(self.right_shc_label, 3, 5)
         self.layout.addWidget(self.right_shc_spinbox, 3, 4)
 
-        self.start_button = QPushButton("Start")
-        self.start_button.setCheckable(True)
+        self.timer_button = QPushButton("Start")
+        self.timer_button.setCheckable(True)
         self.layout.addWidget(
-            self.start_button,
+            self.timer_button,
             1,
             3,
             alignment=Qt.AlignmentFlag.AlignCenter,
         )
+        self.timer_button.clicked.connect(self.toggle_timer)
 
         self.graphs_button = QPushButton("Graphs")
         self.layout.addWidget(
@@ -221,19 +230,21 @@ class MainWindow(QMainWindow):
 
     def toggle_timer(self, running: bool):
         if running:
+            self.counter = 0
             self.timer.start(10)
-            self.timer_button.setText("Stop timer")
+            self.timer_button.setText('Stop timer')
         else:
             self.timer.stop()
-            self.timer_button.setText("Start timer")
+            self.counter_label.setText(f"Time ran: {self.counter} (s)")
+            self.timer_button.setText('Start timer')
 
     def timer_method(self):
         self.counter += 1
-        self.timer_button.setText(f"Stop timer ({self.counter}s)")
+        self.counter_label.setText(f"Running: {self.counter} (s)")
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = MainWindow()
+    window = HeatTransfer()
     window.show()
     sys.exit(app.exec())
