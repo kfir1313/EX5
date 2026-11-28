@@ -1,0 +1,229 @@
+import sys
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (
+    QApplication,
+    QDoubleSpinBox,
+    QGridLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QSizePolicy,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("Heat Transfer")
+
+        self.central_widget = QWidget()
+        self.layout = QGridLayout(self.central_widget)
+        self.layout.setContentsMargins(12, 12, 12, 12)
+        self.layout.setHorizontalSpacing(0)
+        self.layout.setVerticalSpacing(8)
+        self.layout.setColumnMinimumWidth(1, 12)
+        self.layout.setColumnMinimumWidth(5, 12)
+        self.layout.setColumnStretch(3, 1)
+
+        self.left_slider = QSlider(Qt.Orientation.Vertical)
+        self.left_slider.setRange(0, 200)
+        self.left_slider.setFixedHeight(270)
+
+        self.left_label = QLabel()
+        self.left_label.setFixedHeight(270)
+        self.left_label.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.left_label.setStyleSheet(
+            "border: 2px solid grey; "
+            "background-color: rgb(0, 0, 0);"
+        )
+        
+        def left_update():
+            self.left_label.setStyleSheet(
+                f"background-color: rgb({round((self.left_slider.value()/200)*255)}, 0, 0)"
+                )
+            self.left_temp_spinbox.setValue(self.left_slider.value())
+        self.left_slider.valueChanged.connect(left_update)
+
+        self.connector = QLabel()
+        self.connector.setFixedHeight(12)
+        self.connector.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.connector.setStyleSheet("background-color: grey;")
+
+        self.right_label = QLabel()
+        self.right_label.setFixedHeight(270)
+        self.right_label.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.right_label.setStyleSheet(
+            "border: 2px solid grey; "
+            "background-color: rgb(0, 0, 0);"
+        )
+
+        self.right_slider = QSlider(Qt.Orientation.Vertical)
+        self.right_slider.setRange(0, 200)
+        self.right_slider.setFixedHeight(270)
+
+        def right_update():
+            self.right_label.setStyleSheet(
+                f"background-color: rgb({round((self.right_slider.value()/200)*255)}, 0, 0)"
+                )
+            self.right_temp_spinbox.setValue(self.right_slider.value())
+        self.right_slider.valueChanged.connect(right_update)
+
+        self.conductivity_label = QLabel("Conductivity")
+        self.conductivity_spinbox = QDoubleSpinBox()
+        self.conductivity_spinbox.setButtonSymbols(
+            QDoubleSpinBox.ButtonSymbols.NoButtons
+        )
+        self.conductivity_spinbox.setSuffix(" J/s°C")
+        self.conductivity_spinbox.setMinimumWidth(90)
+
+        self.connector_layout = QVBoxLayout()
+        self.connector_layout.setContentsMargins(0, 0, 0, 0)
+        self.connector_layout.addStretch()
+        self.connector_layout.addWidget(
+            self.conductivity_label,
+            alignment=Qt.AlignmentFlag.AlignCenter,
+        )
+        self.connector_layout.addWidget(
+            self.conductivity_spinbox,
+            alignment=Qt.AlignmentFlag.AlignCenter,
+        )
+        self.connector_layout.addSpacing(12)
+        self.connector_layout.addWidget(self.connector)
+        self.connector_layout.addStretch()
+
+        self.layout.addWidget(self.left_slider, 0, 0)
+        self.layout.addWidget(self.left_label, 0, 2)
+        self.layout.addLayout(self.connector_layout, 0, 3)
+        self.layout.addWidget(self.right_label, 0, 4)
+        self.layout.addWidget(self.right_slider, 0, 6)
+
+        self.left_temp_label = QLabel("Temp.")
+        self.left_temp_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.left_temp_label.setContentsMargins(0, 0, 6, 0)
+        self.left_temp_spinbox = QDoubleSpinBox()
+        self.left_temp_spinbox.setRange(0, self.left_slider.maximum())
+        self.left_temp_spinbox.setMinimumWidth(90)
+        self.left_temp_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.left_temp_spinbox.setReadOnly(True)
+        self.left_temp_spinbox.setStyleSheet("background-color: lightgrey")
+        self.left_temp_spinbox.setSuffix(" °C")
+        self.layout.addWidget(self.left_temp_label, 1, 1)
+        self.layout.addWidget(self.left_temp_spinbox, 1, 2)
+
+        self.right_temp_label = QLabel("Temp.")
+        self.right_temp_label.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.right_temp_label.setContentsMargins(6, 0, 0, 0)
+        self.right_temp_spinbox = QDoubleSpinBox()
+        self.right_temp_spinbox.setRange(0, self.right_slider.maximum())
+        self.right_temp_spinbox.setMinimumWidth(90)
+        self.right_temp_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.right_temp_spinbox.setReadOnly(True)
+        self.right_temp_spinbox.setStyleSheet("background-color: lightgrey")
+        self.right_temp_spinbox.setSuffix(" °C")
+        self.layout.addWidget(self.right_temp_label, 1, 5)
+        self.layout.addWidget(self.right_temp_spinbox, 1, 4)
+
+        self.left_mass_label = QLabel("Mass")
+        self.left_mass_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.left_mass_label.setContentsMargins(0, 0, 6, 0)
+        self.left_mass_spinbox = QDoubleSpinBox()
+        self.left_mass_spinbox.setMinimumWidth(90)
+        self.left_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.left_mass_spinbox.setSuffix(" kg")
+        self.layout.addWidget(self.left_mass_label, 2, 1)
+        self.layout.addWidget(self.left_mass_spinbox, 2, 2)
+
+        self.right_mass_label = QLabel("Mass")
+        self.right_mass_label.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.right_mass_label.setContentsMargins(6, 0, 0, 0)
+        self.right_mass_spinbox = QDoubleSpinBox()
+        self.right_mass_spinbox.setMinimumWidth(90)
+        self.right_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.right_mass_spinbox.setSuffix(" kg")
+        self.layout.addWidget(self.right_mass_label, 2, 5)
+        self.layout.addWidget(self.right_mass_spinbox, 2, 4)
+
+        self.left_shc_label = QLabel("SHC")
+        self.left_shc_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.left_shc_label.setContentsMargins(0, 0, 6, 0)
+        self.left_shc_spinbox = QDoubleSpinBox()
+        self.left_shc_spinbox.setMinimumWidth(90)
+        self.left_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.left_shc_spinbox.setSuffix(" J/kg°C")
+        self.layout.addWidget(self.left_shc_label, 3, 1)
+        self.layout.addWidget(self.left_shc_spinbox, 3, 2)
+
+        self.right_shc_label = QLabel("SHC")
+        self.right_shc_label.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.right_shc_label.setContentsMargins(6, 0, 0, 0)
+        self.right_shc_spinbox = QDoubleSpinBox()
+        self.right_shc_spinbox.setMinimumWidth(90)
+        self.right_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.right_shc_spinbox.setSuffix(" J/kg°C")
+        self.layout.addWidget(self.right_shc_label, 3, 5)
+        self.layout.addWidget(self.right_shc_spinbox, 3, 4)
+
+        self.start_button = QPushButton("Start")
+        self.start_button.setCheckable(True)
+        self.layout.addWidget(
+            self.start_button,
+            1,
+            3,
+            alignment=Qt.AlignmentFlag.AlignCenter,
+        )
+
+        self.graphs_button = QPushButton("Graphs")
+        self.layout.addWidget(
+            self.graphs_button,
+            2,
+            3,
+            alignment=Qt.AlignmentFlag.AlignCenter,
+        )
+
+        self.setCentralWidget(self.central_widget)
+        self.resize(600, 450)
+
+    def toggle_timer(self, running: bool):
+        if running:
+            self.timer.start(10)
+            self.timer_button.setText("Stop timer")
+        else:
+            self.timer.stop()
+            self.timer_button.setText("Start timer")
+
+    def timer_method(self):
+        self.counter += 1
+        self.timer_button.setText(f"Stop timer ({self.counter}s)")
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
