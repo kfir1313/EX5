@@ -1,6 +1,6 @@
 class Body ():
     def __init__(self, mass, shc, temperature):
-        self.mass = mass > 0
+        self.mass = mass
         self.shc = shc
         self.temp = temperature
         if mass <= 0 or shc <= 0 or temperature < 0:

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from Graphs import GraphsWindow
+from Body import Body
 
 
 class HeatTransfer(QMainWindow):
@@ -174,6 +175,7 @@ class HeatTransfer(QMainWindow):
         self.left_shc_spinbox.setMinimumWidth(90)
         self.left_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.left_shc_spinbox.setSuffix(" J/kg°C")
+        self.left_shc_spinbox.setRange(0,10000)
         self.layout.addWidget(self.left_shc_label, 3, 1)
         self.layout.addWidget(self.left_shc_spinbox, 3, 2)
 
@@ -186,6 +188,7 @@ class HeatTransfer(QMainWindow):
         self.right_shc_spinbox.setMinimumWidth(90)
         self.right_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.right_shc_spinbox.setSuffix(" J/kg°C")
+        self.right_shc_spinbox.setRange(0,10000)
         self.layout.addWidget(self.right_shc_label, 3, 5)
         self.layout.addWidget(self.right_shc_spinbox, 3, 4)
 
@@ -231,16 +234,44 @@ class HeatTransfer(QMainWindow):
     def toggle_timer(self, running: bool):
         if running:
             self.counter = 0
-            self.timer.start(10)
+            self.timer.start(100)
             self.timer_button.setText('Stop timer')
+            self.body_l = Body(
+                mass= self.left_mass_spinbox.value(),
+                shc= self.left_shc_spinbox.value(),
+                temperature= self.left_temp_spinbox.value()
+                )
+
+            self.body_r = Body(
+                mass= self.right_mass_spinbox.value(),
+                shc= self.right_shc_spinbox.value(),
+                temperature= self.right_temp_spinbox.value()
+                )
         else:
             self.timer.stop()
             self.counter_label.setText(f"Time ran: {self.counter} (s)")
             self.timer_button.setText('Start timer')
-
+        
     def timer_method(self):
         self.counter += 1
         self.counter_label.setText(f"Running: {self.counter} (s)")
+
+        sigma = self.conductivity_spinbox.value()
+
+        i_l = sigma * (self.body_r.temp - self.body_l.temp)
+        i_r = sigma * (self.body_l.temp - self.body_r.temp)
+
+        q_l = i_l * 1
+        q_r = i_r * 1
+        print(q_l, q_r)
+
+        new_l_temp = self.body_l.add_heat(q_l)
+        self.left_slider.setValue(new_l_temp)
+        self.left_temp_spinbox.setValue(new_l_temp)
+
+        new_r_temp = self.body_r.add_heat(q_r)
+        self.right_slider.setValue(new_r_temp)
+        self.right_temp_spinbox.setValue(new_r_temp)
 
 
 if __name__ == "__main__":
