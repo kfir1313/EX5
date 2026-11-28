@@ -20,11 +20,15 @@ from Body import Body
 class HeatTransfer(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.graphs_window = GraphsWindow()
+        self.graphs_window = GraphsWindow(self)
 
         self.counter = 0
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
+
+        self.bodyl_temp = []
+        self.bodyr_temp = []
+        self.time_his = []
 
         self.setupUI()
 
@@ -229,6 +233,11 @@ class HeatTransfer(QMainWindow):
         self.right_temp_spinbox.setValue(self.right_slider.value())
 
     def graphs_show(self):
+        self.graphs_window.update_info(
+            self.bodyl_temp,
+            self.bodyr_temp,
+            self.time_his,
+        )
         self.graphs_window.show()
 
     def toggle_timer(self, running: bool):
@@ -268,10 +277,14 @@ class HeatTransfer(QMainWindow):
         new_l_temp = self.body_l.add_heat(q_l)
         self.left_slider.setValue(new_l_temp)
         self.left_temp_spinbox.setValue(new_l_temp)
+        self.bodyl_temp.append(new_l_temp)
 
         new_r_temp = self.body_r.add_heat(q_r)
         self.right_slider.setValue(new_r_temp)
         self.right_temp_spinbox.setValue(new_r_temp)
+        self.bodyr_temp.append(new_r_temp)
+
+        self.time_his.append(self.counter)
 
 
 if __name__ == "__main__":
