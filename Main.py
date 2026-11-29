@@ -27,8 +27,8 @@ class HeatTransfer(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
 
-        self.bodyl_temp = []
-        self.bodyr_temp = []
+        self.body_l_temp_his = []
+        self.body_r_temp_his = []
         self.time_his = []
 
         self.setupUI()
@@ -93,7 +93,7 @@ class HeatTransfer(QMainWindow):
         self.conductivity_spinbox.setSuffix(" J/s°C")
         self.conductivity_spinbox.setMinimumWidth(90)
         self.conductivity_spinbox.setRange(0.1,1000)
-        self.conductivity_spinbox.setValue(0.1)
+        self.conductivity_spinbox.setValue(1)
 
         self.connector_layout = QVBoxLayout()
         self.connector_layout.setContentsMargins(0, 0, 0, 0)
@@ -159,7 +159,7 @@ class HeatTransfer(QMainWindow):
         self.left_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.left_mass_spinbox.setSuffix(" kg")
         self.left_mass_spinbox.setRange(0.01,100)
-        self.left_mass_spinbox.setValue(0.01)
+        self.left_mass_spinbox.setValue(10)
         self.layout.addWidget(self.left_mass_label, 2, 1)
         self.layout.addWidget(self.left_mass_spinbox, 2, 2)
 
@@ -173,7 +173,7 @@ class HeatTransfer(QMainWindow):
         self.right_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.right_mass_spinbox.setSuffix(" kg")
         self.right_mass_spinbox.setRange(0.01,100)
-        self.right_mass_spinbox.setValue(0.01)
+        self.right_mass_spinbox.setValue(10)
         self.layout.addWidget(self.right_mass_label, 2, 5)
         self.layout.addWidget(self.right_mass_spinbox, 2, 4)
 
@@ -186,8 +186,8 @@ class HeatTransfer(QMainWindow):
         self.left_shc_spinbox.setMinimumWidth(90)
         self.left_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.left_shc_spinbox.setSuffix(" J/kg°C")
-        self.left_shc_spinbox.setRange(1,10000)
-        self.left_shc_spinbox.setValue(1)
+        self.left_shc_spinbox.setRange(0.1,10000)
+        self.left_shc_spinbox.setValue(0.4)
         self.layout.addWidget(self.left_shc_label, 3, 1)
         self.layout.addWidget(self.left_shc_spinbox, 3, 2)
 
@@ -200,8 +200,8 @@ class HeatTransfer(QMainWindow):
         self.right_shc_spinbox.setMinimumWidth(90)
         self.right_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.right_shc_spinbox.setSuffix(" J/kg°C")
-        self.right_shc_spinbox.setRange(1,10000)
-        self.right_shc_spinbox.setValue(1)
+        self.right_shc_spinbox.setRange(0.1,10000)
+        self.right_shc_spinbox.setValue(0.4)
         self.layout.addWidget(self.right_shc_label, 3, 5)
         self.layout.addWidget(self.right_shc_spinbox, 3, 4)
 
@@ -256,17 +256,22 @@ class HeatTransfer(QMainWindow):
 
     def graphs_show(self):
         self.graphs_window.update_info(
-            self.bodyl_temp,
-            self.bodyr_temp,
+            self.body_l_temp_his,
+            self.body_r_temp_his,
             self.time_his,
         )
         self.graphs_window.show()
 
+
+
     def toggle_timer(self, running: bool):
         if running:
             self.counter = 0
+            self.body_l_temp_his.clear()
+            self.body_r_temp_his.clear()
+            self.time_his.clear() 
             self.timer.start(100)
-            self.timer_button.setText('Stop timer')
+            self.timer_button.setText('Stop')
             self.body_l = Body(
                 mass= self.left_mass_spinbox.value(),
                 shc= self.left_shc_spinbox.value(),
@@ -281,7 +286,7 @@ class HeatTransfer(QMainWindow):
         else:
             self.timer.stop()
             self.counter_label.setText(f"Time ran: {self.counter} (s)")
-            self.timer_button.setText('Start timer')
+            self.timer_button.setText('Start')
         
     def timer_method(self):
         self.counter += 1
@@ -294,17 +299,16 @@ class HeatTransfer(QMainWindow):
 
         q_l = i_l * 1
         q_r = i_r * 1
-        print(q_l, q_r)
 
         new_l_temp = self.body_l.add_heat(q_l)
-        self.left_slider.setValue(new_l_temp)
+        self.left_slider.setValue(round(new_l_temp))
         self.left_temp_spinbox.setValue(new_l_temp)
-        self.bodyl_temp.append(new_l_temp)
+        self.body_l_temp_his.append(new_l_temp)
 
         new_r_temp = self.body_r.add_heat(q_r)
-        self.right_slider.setValue(new_r_temp)
+        self.right_slider.setValue(round(new_r_temp))
         self.right_temp_spinbox.setValue(new_r_temp)
-        self.bodyr_temp.append(new_r_temp)
+        self.body_r_temp_his.append(new_r_temp)
 
         self.time_his.append(self.counter)
 

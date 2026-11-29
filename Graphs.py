@@ -1,5 +1,6 @@
 import sys
-import os
+import webbrowser
+from pathlib import Path
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib import pyplot as plt
@@ -19,9 +20,9 @@ class GraphsWindow(QMainWindow):
         super().__init__()
 
         self.main_window = main_window
-        self.body1 = [1,2,3,4,5,6,7,8,9]
-        self.body2 = [9,8,7,6,5,4,3,2,1]
-        self.time = [1,2,3,4,5,6,7,8,9]
+        self.body1 = []
+        self.body2 = []
+        self.time = []
 
         self.setWindowTitle("Graphs")
 
@@ -98,12 +99,10 @@ class GraphsWindow(QMainWindow):
         central_widget.setLayout(layout)
         self.setCentralWidget(central_widget)
 
-    def update_info(self, body1, body2, time):
+    def update_info(self, body1, body2, time):      
         self.body1 = body1
         self.body2 = body2
         self.time = time
-
-        print(len(body1),len(body2),len(time))
 
     def draw_graph(self):
         temperatures = []
@@ -146,7 +145,7 @@ class GraphsWindow(QMainWindow):
             f.write('time,temp 1,temp 2\n')
             for row in range(len(self.time)):
                 f.write(f'{self.time[row]},{round(self.body1[row],3)},{round(self.body2[row],3)}\n')
-        os.startfile('graphs_data.csv')
+        webbrowser.open(Path('graphs_data.csv').resolve().as_uri())
 
 
 if __name__ == "__main__":
