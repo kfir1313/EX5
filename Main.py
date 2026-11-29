@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 from Graphs import GraphsWindow
 from Body import Body
+from About import AboutWindow
 
 
 class HeatTransfer(QMainWindow):
@@ -205,6 +206,7 @@ class HeatTransfer(QMainWindow):
         self.layout.addWidget(self.right_shc_spinbox, 3, 4)
 
         self.timer_button = QPushButton("Start")
+        self.timer_button.setFixedWidth(120)
         self.timer_button.setCheckable(True)
         self.layout.addWidget(
             self.timer_button,
@@ -215,6 +217,7 @@ class HeatTransfer(QMainWindow):
         self.timer_button.clicked.connect(self.toggle_timer)
 
         self.graphs_button = QPushButton("Graphs")
+        self.graphs_button.setFixedWidth(120)
         self.layout.addWidget(
             self.graphs_button,
             2,
@@ -222,6 +225,17 @@ class HeatTransfer(QMainWindow):
             alignment=Qt.AlignmentFlag.AlignCenter,
         )
         self.graphs_button.clicked.connect(self.graphs_show)
+
+        self.about_button = QPushButton("About")
+        self.about_button.setFixedWidth(72)
+        self.layout.addWidget(
+            self.about_button,
+            3,
+            3,
+            alignment=Qt.AlignmentFlag.AlignCenter,
+        )
+        self.about_window = AboutWindow()
+        self.about_button.clicked.connect(self.about_window.show)
 
         self.setCentralWidget(self.central_widget)
         self.resize(600, 450)
