@@ -91,6 +91,8 @@ class HeatTransfer(QMainWindow):
         )
         self.conductivity_spinbox.setSuffix(" J/s°C")
         self.conductivity_spinbox.setMinimumWidth(90)
+        self.conductivity_spinbox.setRange(0.1,1000)
+        self.conductivity_spinbox.setValue(0.1)
 
         self.connector_layout = QVBoxLayout()
         self.connector_layout.setContentsMargins(0, 0, 0, 0)
@@ -155,6 +157,8 @@ class HeatTransfer(QMainWindow):
         self.left_mass_spinbox.setMinimumWidth(90)
         self.left_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.left_mass_spinbox.setSuffix(" kg")
+        self.left_mass_spinbox.setRange(0.01,100)
+        self.left_mass_spinbox.setValue(0.01)
         self.layout.addWidget(self.left_mass_label, 2, 1)
         self.layout.addWidget(self.left_mass_spinbox, 2, 2)
 
@@ -167,6 +171,8 @@ class HeatTransfer(QMainWindow):
         self.right_mass_spinbox.setMinimumWidth(90)
         self.right_mass_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.right_mass_spinbox.setSuffix(" kg")
+        self.right_mass_spinbox.setRange(0.01,100)
+        self.right_mass_spinbox.setValue(0.01)
         self.layout.addWidget(self.right_mass_label, 2, 5)
         self.layout.addWidget(self.right_mass_spinbox, 2, 4)
 
@@ -179,7 +185,8 @@ class HeatTransfer(QMainWindow):
         self.left_shc_spinbox.setMinimumWidth(90)
         self.left_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.left_shc_spinbox.setSuffix(" J/kg°C")
-        self.left_shc_spinbox.setRange(0,10000)
+        self.left_shc_spinbox.setRange(1,10000)
+        self.left_shc_spinbox.setValue(1)
         self.layout.addWidget(self.left_shc_label, 3, 1)
         self.layout.addWidget(self.left_shc_spinbox, 3, 2)
 
@@ -192,7 +199,8 @@ class HeatTransfer(QMainWindow):
         self.right_shc_spinbox.setMinimumWidth(90)
         self.right_shc_spinbox.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
         self.right_shc_spinbox.setSuffix(" J/kg°C")
-        self.right_shc_spinbox.setRange(0,10000)
+        self.right_shc_spinbox.setRange(1,10000)
+        self.right_shc_spinbox.setValue(1)
         self.layout.addWidget(self.right_shc_label, 3, 5)
         self.layout.addWidget(self.right_shc_spinbox, 3, 4)
 

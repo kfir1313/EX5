@@ -1,4 +1,5 @@
 import sys
+import os
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib import pyplot as plt
@@ -18,9 +19,9 @@ class GraphsWindow(QMainWindow):
         super().__init__()
 
         self.main_window = main_window
-        self.body1 = []
-        self.body2 = []
-        self.time = []
+        self.body1 = [1,2,3,4,5,6,7,8,9]
+        self.body2 = [9,8,7,6,5,4,3,2,1]
+        self.time = [1,2,3,4,5,6,7,8,9]
 
         self.setWindowTitle("Graphs")
 
@@ -53,6 +54,7 @@ class GraphsWindow(QMainWindow):
 
         self.export_button = QPushButton("Export to CSV")
         self.export_button.setFixedWidth(120)
+        self.export_button.clicked.connect(self.export_csv)
 
         controls_layout = QVBoxLayout()
         controls_layout.setContentsMargins(0, 0, 0, 0)
@@ -138,6 +140,13 @@ class GraphsWindow(QMainWindow):
             self.ax.get_legend().remove()
         if self.ax.lines:
             self.ax.legend()
+
+    def export_csv(self):
+        with open('graphs_data.csv','w') as f:
+            f.write('time,temp 1,temp 2\n')
+            for row in range(len(self.time)):
+                f.write(f'{self.time[row]},{round(self.body1[row],3)},{round(self.body2[row],3)}\n')
+        os.startfile('graphs_data.csv')
 
 
 if __name__ == "__main__":
